@@ -1,4 +1,3 @@
-import pytest
 from tools.hero_list import parse_hero_list_response
 
 
@@ -12,6 +11,8 @@ def _make_raw_record(hero_id, name, sortid_titles, roadsort_titles, icon_url):
     for title in roadsort_titles:
         roadsort.append({"data": {"road_sort_title": title}})
     roadsort.append("")  # API always appends empty string
+
+    sortid.append("")  # API also appends empty string to sortid
 
     return {
         "data": {
