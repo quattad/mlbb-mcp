@@ -9,7 +9,11 @@ def strip_html_tags(text: str) -> str:
 
 
 def parse_hero_detail_response(raw: dict) -> HeroDetail:
-    """Transform raw GMS API hero detail response into a clean HeroDetail model."""
+    """Transform raw GMS API hero detail response into a clean HeroDetail model.
+
+    Precondition: raw["data"]["records"] must be non-empty. The caller (server.py)
+    is responsible for checking this before calling this function.
+    """
     record = raw["data"]["records"][0]["data"]
     hero_data = record["hero"]["data"]
     hero_id = record["hero_id"]
@@ -24,6 +28,7 @@ def parse_hero_detail_response(raw: dict) -> HeroDetail:
         "durability": int(ability[0]),
         "offense": int(ability[1]),
         "ability_effects": int(ability[2]),
+        # Use hero_data["difficulty"] as canonical source; abilityshow[3] is a fallback only
         "difficulty": int(hero_data.get("difficulty", ability[3] if len(ability) > 3 else "0")),
     }
 
@@ -33,7 +38,7 @@ def parse_hero_detail_response(raw: dict) -> HeroDetail:
         for s in skill_group.get("skilllist", []):
             skills.append(
                 Skill(
-                    name=s["skillname"],
+                    name=s.get("skillname", ""),
                     description=strip_html_tags(s.get("skilldesc", "")),
                     cooldown=s.get("skillcd&cost", ""),
                     tags=[t["tagname"] for t in s.get("skilltag", [])],
