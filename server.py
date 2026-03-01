@@ -1,5 +1,6 @@
 import os
 import json
+import logging
 
 from dotenv import load_dotenv
 from mcp.server.fastmcp import FastMCP
@@ -7,6 +8,8 @@ from mcp.server.fastmcp import FastMCP
 from api.client import GmsApiClient
 from tools.hero_list import parse_hero_list_response
 from tools.hero_detail import parse_hero_detail_response
+
+logger = logging.getLogger(__name__)
 
 load_dotenv()
 
@@ -47,6 +50,7 @@ async def get_hero_list(
         heroes = parse_hero_list_response(raw)
         return json.dumps([h.model_dump() for h in heroes], indent=2)
     except Exception as e:
+        logger.exception("Error in get_hero_list")
         return json.dumps({"error": f"Failed to fetch hero list: {e}"})
 
 
@@ -64,6 +68,7 @@ async def get_hero_detail(hero_id: int) -> str:
         hero = parse_hero_detail_response(raw)
         return json.dumps(hero.model_dump(), indent=2)
     except Exception as e:
+        logger.exception("Error in get_hero_detail")
         return json.dumps({"error": f"Failed to fetch hero detail: {e}"})
 
 
