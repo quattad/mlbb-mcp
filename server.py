@@ -34,17 +34,20 @@ async def get_hero_list(
         page: Page number (default 1)
         page_size: Results per page (default 21)
     """
-    role_filter = [ROLE_MAP[role.lower()]] if role and role.lower() in ROLE_MAP else None
-    lane_filter = [LANE_MAP[lane.lower()]] if lane and lane.lower() in LANE_MAP else None
+    try:
+        role_filter = [ROLE_MAP[role.lower()]] if role and role.lower() in ROLE_MAP else None
+        lane_filter = [LANE_MAP[lane.lower()]] if lane and lane.lower() in LANE_MAP else None
 
-    raw = await api_client.get_hero_list(
-        page_size=page_size,
-        page_index=page,
-        role_filter=role_filter,
-        lane_filter=lane_filter,
-    )
-    heroes = parse_hero_list_response(raw)
-    return json.dumps([h.model_dump() for h in heroes], indent=2)
+        raw = await api_client.get_hero_list(
+            page_size=page_size,
+            page_index=page,
+            role_filter=role_filter,
+            lane_filter=lane_filter,
+        )
+        heroes = parse_hero_list_response(raw)
+        return json.dumps([h.model_dump() for h in heroes], indent=2)
+    except Exception as e:
+        return json.dumps({"error": f"Failed to fetch hero list: {e}"})
 
 
 @mcp.tool()
@@ -54,11 +57,14 @@ async def get_hero_detail(hero_id: int) -> str:
     Args:
         hero_id: The hero's numeric ID (use get_hero_list to find IDs)
     """
-    raw = await api_client.get_hero_detail(hero_id=hero_id)
-    if not raw.get("data", {}).get("records"):
-        return json.dumps({"error": f"Hero with ID {hero_id} not found"})
-    hero = parse_hero_detail_response(raw)
-    return json.dumps(hero.model_dump(), indent=2)
+    try:
+        raw = await api_client.get_hero_detail(hero_id=hero_id)
+        if not raw.get("data", {}).get("records"):
+            return json.dumps({"error": f"Hero with ID {hero_id} not found"})
+        hero = parse_hero_detail_response(raw)
+        return json.dumps(hero.model_dump(), indent=2)
+    except Exception as e:
+        return json.dumps({"error": f"Failed to fetch hero detail: {e}"})
 
 
 if __name__ == "__main__":
