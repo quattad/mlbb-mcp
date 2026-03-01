@@ -14,6 +14,7 @@ def test_hero_summary_from_dict():
     assert hero.name == "Kalea"
     assert hero.roles == ["Support", "Fighter"]
     assert hero.lanes == ["Roam"]
+    assert hero.icon_url == "https://example.com/icon.png"
 
 
 def test_skill_from_dict():
@@ -26,6 +27,8 @@ def test_skill_from_dict():
     skill = Skill(**data)
     assert skill.name == "Wavebreaker"
     assert skill.tags == ["AOE"]
+    assert skill.description == "Kalea slams her fist into the ground."
+    assert skill.cooldown == "CD: 4"
 
 
 def test_hero_detail_from_dict():
@@ -55,3 +58,6 @@ def test_hero_detail_from_dict():
     assert hero.hero_id == 128
     assert len(hero.skills) == 1
     assert hero.counters["strong_against"].hero_ids == [18, 61]
+    assert hero.roles == ["Support", "Fighter"]
+    assert hero.stats == {"durability": 60, "offense": 20, "ability_effects": 90, "difficulty": 50}
+    assert hero.story == "With her serpent tail..."
