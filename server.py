@@ -55,6 +55,8 @@ async def get_hero_detail(hero_id: int) -> str:
         hero_id: The hero's numeric ID (use get_hero_list to find IDs)
     """
     raw = await api_client.get_hero_detail(hero_id=hero_id)
+    if not raw.get("data", {}).get("records"):
+        return json.dumps({"error": f"Hero with ID {hero_id} not found"})
     hero = parse_hero_detail_response(raw)
     return json.dumps(hero.model_dump(), indent=2)
 
