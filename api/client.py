@@ -27,9 +27,9 @@ class GmsApiClient:
         lane_filter: list[int] | None = None,
     ) -> dict:
         filters = []
-        if role_filter:
+        if role_filter is not None:
             filters.append({"field": "<hero.data.sortid>", "operator": "hasAnyOf", "value": role_filter})
-        if lane_filter:
+        if lane_filter is not None:
             filters.append({"field": "<hero.data.roadsort>", "operator": "hasAnyOf", "value": lane_filter})
 
         body = {
@@ -50,6 +50,8 @@ class GmsApiClient:
         return response.json()
 
     async def get_hero_detail(self, hero_id: int) -> dict:
+        # No "fields" key — intentionally fetch all fields for the detail view.
+        # The parser in tools/hero_detail.py needs the full nested hero data.
         body = {
             "pageSize": 20,
             "pageIndex": 1,
@@ -61,6 +63,12 @@ class GmsApiClient:
         response = await self._http.post(f"/{HERO_SOURCE_ID}", json=body)
         response.raise_for_status()
         return response.json()
+
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, *args):
+        await self.close()
 
     async def close(self):
         await self._http.aclose()
